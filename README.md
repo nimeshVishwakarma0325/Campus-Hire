@@ -1,89 +1,257 @@
-# Placement Management System — V1
+# Campus Hire – Placement Management System
 
-This repository contains the first runnable skeleton of the Placement Management System.
+Campus Hire is a centralized platform designed to manage campus recruitment activities for students, placement officers, and university departments.
 
-## Current scope
+It is a collaborative academic project that brings student placement activities, recruitment information, and administrative tasks together in one platform.
 
-- Spring Boot backend in `backend/`
-- Flutter application shell in `flutter_app/`
-- PostgreSQL configuration through environment variables
-- Backend health endpoint: `GET /api/health`
-- Student registration and login endpoints
-- BCrypt password hashing and JWT authentication foundation
-- A `user_accounts` PostgreSQL table created automatically by Hibernate
-- No placement business features yet
+## Overview
 
-## Java 21 setup
+Campus Hire consists of three main components:
 
-This project targets Java 21. Before running Maven commands in a terminal, use:
+- **Student Mobile Application:** A mobile application for students, developed using Flutter.
+- **Staff Web Application:** A web application for placement department staff, developed using Angular.
+- **Backend REST API:** A Spring Boot application that handles business logic, authentication, data management, and database communication.
 
-```bash
-export JAVA_HOME=$(/usr/libexec/java_home -v 21)
-java -version
-mvn -version
+## Technology Stack
+
+| Component | Technologies |
+|---|---|
+| Backend | Java 21, Spring Boot |
+| Database | PostgreSQL |
+| ORM | Spring Data JPA, Hibernate |
+| Database Migration | Flyway |
+| Authentication | Spring Security, JWT, BCrypt |
+| Student Application | Flutter, Dart |
+| Staff Application | Angular, TypeScript, SCSS |
+| Build Tools | Maven, npm |
+
+## Project Features
+
+### 1. Student Mobile Application
+
+- Student registration and login.
+- JWT-based authentication.
+- Student profile management.
+- Student profile photo management.
+- Access to placement-related information.
+
+### 2. Staff Web Application
+
+- Staff authentication.
+- DTPO and UTPO dashboards.
+- Interfaces for managing placement activities.
+- Announcement management.
+
+### 3. Backend REST API
+
+- RESTful API architecture.
+- Student authentication and access control.
+- JWT-based security.
+- BCrypt password hashing.
+- Role-based authorization.
+- Student profile photo management.
+- Placement and attachment management.
+- Announcement management.
+- PostgreSQL database integration.
+- Flyway database migrations.
+
+*Note: Available features and workflows depend on the current implementation of each module.*
+
+## System Architecture
+
+```text
+                    CAMPUS HIRE
+                         |
+             -------------------------
+             |                       |
+        Student App              Staff Portal
+          Flutter                  Angular
+             |                       |
+             -------- REST API -------
+                         |
+                    Spring Boot
+                         |
+             -------------------------
+             |                       |
+         PostgreSQL              File Storage
+          Database                Attachments
 ```
 
-Both Java commands should report version 21.
+## Project Structure
 
-## Run the backend
+```text
+Campus-Hire/
+│
+├── backend/
+│   ├── src/
+│   │   └── main/
+│   │       ├── java/
+│   │       └── resources/
+│   │           └── db/migration/
+│   └── pom.xml
+│
+├── flutter_app/
+│   ├── lib/
+│   ├── android/
+│   ├── ios/
+│   └── pubspec.yaml
+│
+├── staff-frontend/
+│   ├── src/
+│   ├── angular.json
+│   └── package.json
+│
+├── docs/
+├── presentations/
+├── .gitignore
+└── README.md
+```
+
+## Prerequisites
+
+Install the following tools before running the project:
+
+- Java Development Kit (JDK) 21
+- PostgreSQL
+- Flutter SDK
+- Dart SDK (included with Flutter)
+- Node.js and npm
+- Angular CLI
+- IntelliJ IDEA or another Java IDE
+- Visual Studio Code or another frontend editor
+
+## Installation and Setup
+
+### 1. Clone the Repository
 
 ```bash
+git clone https://github.com/nimeshVishwakarma0325/Campus-Hire.git
+cd Campus-Hire
+```
+
+### 2. Configure PostgreSQL
+
+Create the project database in PostgreSQL:
+
+```sql
+CREATE DATABASE placement_management;
+```
+
+Configure the following environment variables for the backend.
+
+For Windows Command Prompt:
+
+```cmd
+set DB_URL=jdbc:postgresql://localhost:5432/placement_management
+set DB_USERNAME=your_postgres_username
+set DB_PASSWORD=your_postgres_password
+set JWT_SECRET=your_long_random_secret
+```
+
+Additional configuration options:
+
+```cmd
+set SERVER_PORT=8080
+set STAFF_ALLOWED_EMAIL_DOMAINS=your_university_domain
+set PROFILE_PHOTO_STORAGE_DIR=./var/uploads/profile-photos
+```
+
+Do not commit real passwords, JWT secrets, or other sensitive credentials to GitHub.
+
+**Database note:** The project uses Flyway to apply database migrations and Hibernate to validate the database structure. Make sure the required database schema and migrations are available before starting the backend.
+
+### 3. Run the Spring Boot Backend
+
+Open a terminal and navigate to the backend folder:
+
+```cmd
 cd backend
-export JAVA_HOME=$(/usr/libexec/java_home -v 21)
+```
+
+Run the application:
+
+```cmd
 mvn spring-boot:run
 ```
 
-Then open <http://localhost:8080/api/health>.
+If Maven Wrapper is available, you can use `mvnw.cmd` instead.
 
-Optional database variables for later database-backed features:
+The backend's default address is:
 
-```bash
-export DB_URL=jdbc:postgresql://localhost:5432/placement_management
-export DB_USERNAME=postgres
-export DB_PASSWORD=your-local-password
-export JWT_SECRET=replace-with-a-long-random-local-secret
+```text
+http://localhost:8080
 ```
 
-Secrets should stay in your local shell or an uncommitted `.env` file.
+### 4. Run the Flutter Student Application
 
-Provisioned staff email login is allowlisted separately. Set the exact approved
-domain or comma-separated approved domains; do not use a leading wildcard or
-substring. If unset or blank, staff email login is disabled:
+Open another terminal:
 
-```bash
-export STAFF_ALLOWED_EMAIL_DOMAINS=charusat.ac.in
-```
-
-Authentication endpoints:
-
-- `POST /api/auth/register` with `fullName`, `enrollmentNumber`, `universityEmail`, and `password`
-- `POST /api/auth/login` with `enrollmentNumber` and `password` for students,
-  or `identifier` and `password` for provisioned staff accounts
-
-Both successful requests return a JWT token. Send it on later protected requests as `Authorization: Bearer <token>`.
-
-## Student profile photos
-
-Profile photos are stored by the backend outside the source tree under
-`./var/uploads/profile-photos` by default. Set `PROFILE_PHOTO_STORAGE_DIR` to
-an absolute or deployment-specific directory when needed. The server accepts
-validated JPEG and PNG images up to 5 MB; the database stores only a generated
-relative photo key. The upload directory is intentionally git-ignored.
-
-Before starting the backend after this feature is applied, the database owner
-must run `backend/src/main/resources/db/migration/V3__add_student_profile_photo_key.sql`
-against the existing database. Hibernate remains configured with
-`ddl-auto=validate` and will not create the column automatically.
-
-## Run the Flutter shell
-
-```bash
+```cmd
 cd flutter_app
 flutter pub get
 flutter run
 ```
 
-## Next feature
+Make sure an Android emulator or physical device is available.
 
-After this skeleton is verified, the first business feature will be authentication: the database user model, registration/login API, and the matching Flutter screens.
+### 5. Run the Angular Staff Application
+
+Open another terminal:
+
+```cmd
+cd staff-frontend
+npm install
+npx ng serve
+```
+
+Open the application at:
+
+```text
+http://localhost:4200
+```
+
+Make sure the API base URL in the Angular environment configuration matches your backend and deployment environment.
+
+## Authentication and Security
+
+The backend uses Spring Security and JWT for authentication and authorization.
+
+- Students can register and log in.
+- Staff members can log in using provisioned accounts.
+- Passwords are hashed using BCrypt.
+- Protected API endpoints use JWT-based authentication.
+- Access is controlled according to user roles.
+
+For protected API requests, include the JWT token in the Authorization header:
+
+```text
+Authorization: Bearer <your-jwt-token>
+```
+
+## Screenshots
+
+Add screenshots of the actual student mobile application and staff web portal here.
+
+Suggested screenshots:
+
+- Student application
+- Login and registration screens
+- Student dashboard
+- DTPO dashboard
+- UTPO dashboard
+- Placement management screens
+
+## Contributors
+
+This is a collaborative academic project.
+
+Update this section with the actual names, GitHub profiles, and contributions of all team members.
+
+## Future Enhancements
+
+- Automate more placement workflows.
+- Improve recruitment analytics and reporting.
+- Enhance student and staff dashboards.
+- Add more notification and communication features.
+- Continue improving the overall user experience.
 
