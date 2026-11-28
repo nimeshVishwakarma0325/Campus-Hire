@@ -228,25 +228,6 @@ For protected API requests, include the JWT token in the Authorization header:
 Authorization: Bearer <your-jwt-token>
 ```
 
-## Screenshots
-
-Add screenshots of the actual student mobile application and staff web portal here.
-
-Suggested screenshots:
-
-- Student application
-- Login and registration screens
-- Student dashboard
-- DTPO dashboard
-- UTPO dashboard
-- Placement management screens
-
-## Contributors
-
-This is a collaborative academic project.
-
-Update this section with the actual names, GitHub profiles, and contributions of all team members.
-
 ## Future Enhancements
 
 - Automate more placement workflows.
